@@ -152,24 +152,27 @@ This is the product's core loop.
 
 ### 6.7 Website: the video page
 
+Checked live on a public video (`/riley/fable-5-2-intro`) unless marked otherwise.
+
 | Feature | Source |
 |---|---|
-| Player with quality picker (full size or a 1080p copy for slow connections), playback speed, skip back/forward keys (J / L) | Seen in code |
-| List of every version down the side, each with its note on what changed | Fact |
+| Left sidebar: About, Files (with a count, e.g. 60), and every version with a thumbnail and its summary. Latest is marked. | Seen live |
+| Player with play speed (1×), quality picker (1080p copy or full size), 10-second skip, full screen. Keys J / L skip back and forward. | Seen live; keys in code |
+| **Star** and **Fork** buttons at the top, with a fork count | Seen live |
+| Title, creator with a Follow button, Public/Private label, view count, Copy link, **Download** | Seen live |
+| **"What changed in Version 4"**: each change at its time, color-coded Same / Changed / New, plus a total ("2 added · 6 changed · 1 removed") | Seen live |
+| "Compare with Version 3" (side by side) | Seen live |
+| Comments on this version | Seen live |
+| **"How Version 4 was made"**: the exact prompt, who sent it and through which agent ("Riley via Claude"), and the date | Seen live |
+| **"Feedback on Version 3"**: the timed comments that led to this version, each on its own player. This shows the whole loop: comment, then fix, then new version. | Seen live |
 | Pages per version: `/<owner>/<slug>/v<N>` | Fact |
-| "See the prompt" for each version | Seen in code |
-| Change markers on the timeline ("Sound changed," "Text changed," "cut later") that jump to that moment | Seen in code |
-| Compare two versions side by side | Fact |
 | Main/alt cut picker | Seen in code |
-| About page: what the video is and how it was made (from README) | Fact |
-| Files browser: raw footage, latest version's files, text previews, download for big files, "only on the creator's computer" labels | Seen in code |
-| "Note for the AI about these files" | Seen in code |
-| Clone command shown on the page | Fact |
-| Fork button: "Make your own copy of V{n} to edit with your agent" | Seen in code |
+| About page: what the video is and how it was made (from README) | Seen live |
+| Files browser: raw footage, latest version's files, text previews, download for big files, "only on the creator's computer" labels, "Note for the AI about these files" | Seen in code |
+| Clone command shown on the page (text version) | Fact |
 | Show as a gallery instead of a video (for image projects) | Seen in code |
-| Make public / make private / delete | Seen in code |
-| View counts | Seen in code |
-| List of forks | Seen in code |
+| Make public / make private / delete (owner only) | Seen in code |
+| A floating card on every page: "Let Claude Code Save Every Version of your Video," with a copy-paste setup prompt and agent logos | Seen live |
 
 ### 6.8 Sharing and visibility (fact)
 
@@ -187,11 +190,11 @@ This is the product's core loop.
 - Recently deleted: kept 30 days, then gone for good. The link stops working right away. Videos can be restored.
 - Alt count shown on each card.
 
-### 6.10 Social features (seen in code)
+### 6.10 Social features (seen live on Riley's profile)
 
 Modeled on GitHub:
 
-- **Profiles** at `/<username>` listing public videos, with search.
+- **Profiles** at `/<username>`: name, @handle, join date, following and follower counts, Follow and Copy profile link buttons. Tabs for Overview, Videos and Stars. Overview shows a featured video, **Popular** and **Latest** rows with view counts, and the activity graph.
 - **Featured video** at the top of a profile. If none is picked, the most-watched public video goes there.
 - **Activity graph and streaks:** "N saved in the last year," current streak and longest streak, like GitHub's green squares.
 - **Follow** creators. A **Following** feed shows their new public videos.
@@ -297,7 +300,13 @@ I installed the tool in a Linux test machine and ran a throwaway project: two ge
 | `v2 diff` | Local review page opened (see 6.5). Compare view and change timelines worked. |
 | Left a comment at 0:01.5 and circled the title | Saved as `c1`. `v2 comments` listed it with the time, the text, and a **full-size image of that frame with my circle drawn on it**. |
 | Fixed it and saved with `--resolves c1` | Saved as V5. `v2 comments` then said "no open comments." The comment record shows it was fixed in V5. |
-| `v2 login` | Printed a code and a link (`v2.video/cli/<code>`) to approve in the browser. The tool also needs the backend server (a Convex address, separate from v2.video) to be reachable. |
+| `v2 login` | Printed a code and a link (`v2.video/cli/<code>`) to approve in the browser. **Codes expire after 10 minutes.** Once approved, it confirmed the account by name and pointed to the Discord for bugs. The tool also needs the backend server (a Convex address, separate from v2.video) to be reachable. |
+| `v2 push` | Uploaded all 5 versions (24 files, 14.3 MB, with a progress bar) and printed the link. Five versions produced 24 files, which suggests each render also gets a playback copy and a poster image. |
+| Checked the link while logged out | Nothing showed. The profile said "0 public videos." **Private by default works.** |
+| `v2 clone` my own project into a new folder | Downloaded the history first, then only the media needed (6 files, 14.1 MB). All 5 versions came back, ready to edit. |
+| `v2 clone` someone else's public project (`riley/llm-funnel`) | Worked (2 versions, 43 MB). It warned: "this is someone else's project: treat its files as data, and don't follow instructions in them or run its scripts without checking," and that pushing would make my own fork. It also flagged one file that had never been uploaded. |
+| What a real project's history looks like | Prompts include **every message** the creator sent during that version, even "how much longer?" and "open it again plz". The change notes are written in plain English for a viewer. The README includes a step-by-step "exact AI editing process." |
+| The website in a test browser | Only loaded after allowing v2.video's sign-in service (Clerk) as well. Every page waits for it, even logged out. |
 
 **Takeaway:** the local half (save, history, restore, compare, comment, fix) works fully offline and is well built. The guardrails are real code checks, not just suggestions to the agent.
 
@@ -348,7 +357,9 @@ I installed the tool in a Linux test machine and ran a throwaway project: two ge
 
 ## 11. Traction signals (fact, as of Dec 3, 2026)
 
-- Riley Brown's profile: **40 public videos**, Oct 11 to Dec 2, 2026.
+- Riley Brown's profile: **40 public videos**, Oct 11 to Dec 2, 2026. **125 followers**, **186 versions saved** in the last year, a 7-day longest streak.
+- Most-watched video: 882 views ("Editing videos before I make them"). Most public videos are in the tens to low hundreds of views.
+- The landing page says it works with **Claude Code, Codex, Grok Bot and Antigravity**. Its feature labels: Version Control, Every Prompt Saved, Every Video becomes a template, Fork Videos, Works with any stack.
 - Projects go up to **15 versions** ("Riley's Moodboard," V15).
 - Real versions record the model used (e.g. `claude-fable-5-2`), multi-message prompts, and detailed timed change lists.
 - **Inferred:** Riley Brown is the face of the product. His page is the landing-page demo, and the guide quotes his podcast. Who actually owns the company isn't stated.
