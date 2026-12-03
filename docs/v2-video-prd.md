@@ -66,7 +66,7 @@ A command-line tool is a program you run by typing in the terminal. Your AI agen
 
 | Command | What it does | Source |
 |---|---|---|
-| `v2 init` | Starts tracking this folder. Writes `AGENTS.md` with the rules for the agent. Refuses to run in your home folder, Desktop, Documents or Downloads. | Fact |
+| `v2 init` | Starts tracking this folder. Writes `AGENTS.md` with the rules for the agent, plus a `CLAUDE.md` that points Claude Code at it. Creates the standard folders. Refuses to run in your home folder, Desktop, Documents or Downloads. | Tested |
 | `v2 import <files>` | Copies outside footage, music, etc. into `assets/imported/`. `--as <name>` renames if the name is taken. | Fact |
 | `v2 save` | Saves a new version (see 6.2 for what's recorded). | Fact |
 | `v2 log` | Lists versions, newest first, with what changed in each. | Fact |
@@ -121,19 +121,21 @@ The tool enforces a standard layout so any agent can work in any project:
 | `.v2ignore` | Files to skip. `.env` (where passwords and keys usually live) is skipped by default. |
 | `.v2/config.json` | The render command and the rendered file's location |
 
-### 6.4 Storage (fact + seen in code)
+### 6.4 Storage (tested)
 
-- Code and text are saved with git (standard version control).
-- Video, audio and image files go into v2's own storage, so any version comes back exactly.
+- Code and text are saved with git (standard version control). Each version is one git snapshot, tagged `v1`, `v2`, `v3`...
+- Video, audio and image files are kept out of git. They go into v2's own store (`.v2/objects`), filed by a fingerprint of their contents. **The same file is stored only once**, so restoring an old version or re-rendering identical output costs no extra space.
+- A small record file (`.v2/commit.json`) holds each version's summary, prompts, model and changes.
 - The tool tells agents to use v2 instead of git commands, which would miss the media files.
 - Every version also stays on the creator's computer.
 
-### 6.5 Local review page: `v2 diff` (fact)
+### 6.5 Local review page: `v2 diff` (tested)
 
-- Opens in the browser, served from your own computer.
-- Watch any version.
-- Compare two versions side by side, playing in sync.
-- Leave timed comments, with drawings on the frame.
+- Opens in the browser, served from your own computer. Works with no account and no internet.
+- **All versions page:** every version stacked, newest first. Each has a player, its summary, the save time, and a **change timeline** showing each change as a bar at the right time, labeled by kind (Text, Video...), with the file that made it.
+- **Compare:** "Compare with..." on any version. Two players side by side, one shared play bar so they stay in sync, and a "Changes from v1 to v2" list underneath.
+- **Single version:** the player (with a back-5-seconds button), "Prompt that made v2" showing the exact words, and a comment box stamped with the current time.
+- **Comments:** pause, type, and optionally "Draw on the frame." Each comment gets an ID (c1, c2...) and can be marked Done or deleted. A banner says "Then tell your agent 'fix my comments'."
 
 ### 6.6 The feedback loop (fact)
 
@@ -273,6 +275,31 @@ Quotes come from Riley Brown's November 2026 podcast with Suhail Doshi.
 - Needs an ffmpeg that can make standard MP4 video (H.264).
 - Poster images on video cards.
 - Big 3D, design and font files can be downloaded but not previewed.
+
+### 6.17 Hands-on test results (December 3, 2026, v2 version 0.11.3)
+
+I installed the tool in a Linux test machine and ran a throwaway project: two generated test clips joined into one video, then edited across five versions.
+
+| What I tried | What happened |
+|---|---|
+| Install with the one-line command | Worked. Checked the download's fingerprint, installed version 0.11.3. |
+| `v2 init` in a new folder | Created `AGENTS.md`, `CLAUDE.md`, `README.md`, `.v2ignore`, and the `assets/`, `src/`, `scripts/`, `out/` folders. |
+| `v2 init` in a home folder or Desktop | Refused: "make a folder for this video and run v2 init there." |
+| `v2 import` two clips | Copied into `assets/imported/` and fingerprinted each one. |
+| Save with no prompt | Refused, with an example of the right format. |
+| Save with no change listed | Refused, with an example. |
+| Save naming a file that doesn't exist | Refused: "nothing saved." |
+| Save with an API key pasted in the prompt | **Refused:** "looks like a secret... Replace it with [REDACTED]." A real check, not just an instruction to the agent. |
+| Save when nothing changed | Didn't create a version. |
+| Saved V1 (join), V2 (title), V3 (trim 2s) | All saved. `v2 log` shows each version's prompts, model and changes, split into **recipe** (code and text files) and **assets** (media). |
+| `v2 restore v1` with unsaved work | Refused and listed the unsaved file. |
+| `v2 restore v1` with a clean folder | Folder went back to V1 exactly, saved as V4. Nothing lost. |
+| `v2 diff` | Local review page opened (see 6.5). Compare view and change timelines worked. |
+| Left a comment at 0:01.5 and circled the title | Saved as `c1`. `v2 comments` listed it with the time, the text, and a **full-size image of that frame with my circle drawn on it**. |
+| Fixed it and saved with `--resolves c1` | Saved as V5. `v2 comments` then said "no open comments." The comment record shows it was fixed in V5. |
+| `v2 login` | Printed a code and a link (`v2.video/cli/<code>`) to approve in the browser. The tool also needs the backend server (a Convex address, separate from v2.video) to be reachable. |
+
+**Takeaway:** the local half (save, history, restore, compare, comment, fix) works fully offline and is well built. The guardrails are real code checks, not just suggestions to the agent.
 
 ---
 
