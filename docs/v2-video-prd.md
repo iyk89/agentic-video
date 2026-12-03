@@ -72,13 +72,13 @@ A command-line tool is a program you run by typing in the terminal. Your AI agen
 | `v2 log` | Lists versions, newest first, with what changed in each. | Fact |
 | `v2 diff` | Opens a local page in the browser to watch, compare and comment. | Fact |
 | `v2 restore vN` | Brings the folder back to version N exactly, recorded as a new version. Refuses if anything is unsaved, and lists what. | Fact |
-| `v2 login` / `logout` / `whoami` | Sign in through the browser with a code; sign out; check who's signed in. | Fact (login); seen in code (logout, whoami) |
+| `v2 login` / `logout` | Sign in through the browser with a code; sign this computer out. | Tested (login); in the built-in help (logout) |
 | `v2 push` | Uploads every saved version (private) and prints the link. Can resume if interrupted. Pushing someone else's project makes your own private fork. | Fact |
 | `v2 publish` / `unpublish` | Makes the project public or private. Unpublishing breaks every link already shared. | Fact |
 | `v2 clone <owner>/<slug>` | Downloads a project with every version, ready to edit, save and push. A link works too. | Fact |
 | `v2 comments` | Lists open comments from the local review page and the site, including drawings. | Fact |
 | `v2 update` | Replaces the tool with the latest release, checked against v2.video's signature. | Fact |
-| `v2 completion` | Tab-completion for your terminal. | Seen in code |
+| `v2 completion` | Tab-completion for your terminal. | In the built-in help |
 
 ### 6.2 What a saved version records (fact)
 
